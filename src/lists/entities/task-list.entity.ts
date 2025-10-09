@@ -1,10 +1,7 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-
-export enum TaskStatus{
-  TO_DO = 'Por Hacer',
-  IN_PROGRESS = 'En Progreso',
-  DONE = 'Hecho'
-}
+import { TaskStatus } from 'src/common/task-status.enum';
+import { Project } from 'src/projects/entities/project.entity';
+import { Task } from 'src/tasks/entities/task.entity';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class TaskList {
@@ -16,4 +13,11 @@ export class TaskList {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @OneToMany(() => Task, (tasks) => tasks.taskList)
+  tasks: Task[];
+
+  @ManyToOne(() => Project, (project) => project.taskLists, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'project_id' })
+  project: Project;
 }

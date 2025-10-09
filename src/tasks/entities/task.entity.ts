@@ -1,10 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Comment } from 'src/comments/entities/comment.entity';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { TaskAssignment } from './task-assignment.entity';
+import { TaskList } from 'src/lists/entities/task-list.entity';
+import { TaskStatus } from 'src/common/task-status.enum';
 
-export enum TaskStatus{
-  TO_DO = 'Por Hacer',
-  IN_PROGRESS = 'En Progreso',
-  DONE = 'Hecho'
-}
 
 @Entity()
 export class Task {
@@ -22,4 +21,14 @@ export class Task {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @OneToMany(() => Comment, (comments) => comments.task)
+  comments: Comment[];
+
+  @OneToMany(() => TaskAssignment, (taskAssignments) => taskAssignments.task)
+  taskAssignments: TaskAssignment[];
+
+  @ManyToOne(() => TaskList, (taskList) => taskList.tasks, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'taskList_id' })
+  taskList: TaskList;
 }

@@ -1,4 +1,7 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Comment } from "src/comments/entities/comment.entity";
+import { TaskAssignment } from "src/tasks/entities/task-assignment.entity";
+import { TeamMember } from "src/teams/entities/team-member.entity";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
 export class User {
@@ -16,4 +19,13 @@ export class User {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @OneToMany(() => TeamMember, (teamMembers) => teamMembers.user)
+  teamMembers: TeamMember[];
+
+  @OneToMany(() => Comment, (comments) => comments.user)
+  comments: Comment[];
+
+  @OneToMany(() => TaskAssignment, (taskAssignment) => taskAssignment.user)
+  taskAssignments: TaskAssignment[];
 }
