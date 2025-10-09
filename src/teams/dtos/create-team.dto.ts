@@ -1,8 +1,9 @@
-import { IsNotEmpty } from "class-validator";
+import { IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateTeamDto {
   @IsNotEmpty()
   name: string;
 
-  desctription?: string;
+  @IsOptional()
+  description?: string;
 }
