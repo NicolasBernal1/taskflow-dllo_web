@@ -8,6 +8,7 @@ import { EmailExisteException } from 'src/common/exceptions/email-existe.excepti
 import { User } from 'src/users/entities/user.entity';
 import { LoginDto } from './dtos/login.dto';
 import { LoginResponseDto } from './dtos/login-response.dto';
+import { PayloadDto } from './dtos/payload.dto';
 
 @Injectable()
 export class AuthService {
@@ -44,7 +45,7 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales inválidas');
     }  
 
-    const payload = {
+    const payload: PayloadDto = {
       sub: user.id,
       email: user.email
     }

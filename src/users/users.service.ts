@@ -13,6 +13,10 @@ export class UsersService {
     return this.userRepository.findOneBy({ email })
   }
 
+  async findOneById(id: number): Promise<User | null>{
+    return this.userRepository.findOneBy({ id })
+  }
+
   async create(createUserDto: CreateUserDto): Promise<User> {
     const new_user = this.userRepository.create(createUserDto);
     return this.userRepository.save(new_user);
