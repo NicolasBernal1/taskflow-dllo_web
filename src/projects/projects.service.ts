@@ -19,7 +19,7 @@ export class ProjectsService {
     @InjectRepository(TeamMember)
     private readonly teamMemberRepository: Repository<TeamMember>,
     @InjectRepository(Project)
-    private readonly projectRepository: Repository<Project>
+    private readonly projectRepository: Repository<Project>,
     @InjectRepository(TaskList)
     private readonly taskListRepository: Repository<TaskList>
   ){}
@@ -31,7 +31,8 @@ export class ProjectsService {
     }
 
     const member = await this.teamMemberRepository.findOne({ where: { team: { id: teamId }, user: { id: userId } } })
-    if(member){
+    
+    if(!member){
       throw new MemberNotExistsException();
     }
 

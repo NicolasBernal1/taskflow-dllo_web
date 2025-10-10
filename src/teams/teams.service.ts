@@ -55,9 +55,11 @@ export class TeamsService {
       throw new TeamNoExisteException();
     }
 
+
     if(team.owner.id != ownerId){
       throw new UnauthorizedException('Usted no es dueno de este equipo');
     }
+
 
 
     const user = await this.usersService.findOneById(userId)

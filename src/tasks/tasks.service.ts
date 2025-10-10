@@ -13,6 +13,7 @@ import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
 import { MoveTaskDto } from './dtos/move-task.dto';
 import { TaskNoExistsException } from './exceptions/task-no-exists.exception';
 import { TaskListNoExisteException } from './exceptions/list-no-exists.exception';
+import { TaskStatus } from 'src/common/task-status.enum';
 
 @Injectable()
 export class TasksService {
@@ -29,7 +30,7 @@ export class TasksService {
 
   async create(userId: number, teamId: number, projectId: number, createTaskDto: CreateTaskDto): Promise<BaseResponseDto<null>>{
     const member = await this.teamMemberRepository.findOne({
-      where: { team: { id:teamId }, user: { id: userId } }, relations: ['team']
+      where: { team: { id:teamId }, user: { id: userId } }, relations: ['team', 'user']
     });
 
     if(!member){
@@ -44,22 +45,23 @@ export class TasksService {
       throw new ProjectNotBelongsException();
     }
 
-    const taskList = project.taskLists.find((list) => list.type === createTaskDto.status);
-    
+    const taskList = project.taskLists.find((list) => list.type === (createTaskDto.status ?? TaskStatus.TO_DO));
+
     const task = this.taskRepository.create({
       description: createTaskDto.description,
       status: createTaskDto.status,
       taskList: taskList,
       title: createTaskDto.title
     });
-
     await this.taskRepository.save(task);
 
     const assignedUserId = createTaskDto.userAssigned.id ?? userId;
 
     const assignedMember = await this.teamMemberRepository.findOne({
-      where: { team: { id: teamId }, user: { id: assignedUserId } }
+      where: { team: { id: teamId }, user: { id: assignedUserId } },
+      relations: ['team', 'user']
     });
+
 
     if(!assignedMember){
       throw new MemberNotExistsException();
@@ -72,6 +74,7 @@ export class TasksService {
 
     await this.taskAssignmentRepository.save(assignment);
 
+    
     return {
       status: 200,
       message: 'Tarea creada con exito'
@@ -101,7 +104,6 @@ export class TasksService {
     if(!task){
       throw new TaskNoExistsException();
     }
-
     const newList = project.taskLists.find(list => list.type === moveTaskDto.newStatus);
 
     if(!newList){

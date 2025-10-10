@@ -1,0 +1,19 @@
+{
+  "sqltools.connections": [
+    {
+      "mysqlOptions": {
+        "authProtocol": "default",
+        "enableSsl": "Disabled"
+      },
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "sql5.freesqldatabase.com",
+      "port": 3306,
+      "driver": "MySQL",
+      "database": "sql5802122",
+      "username": "sql5802122",
+      "name": "sql5802122",
+      "askForPassword": true
+    }
+  ]
+}

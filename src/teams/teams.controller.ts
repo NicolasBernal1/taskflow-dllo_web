@@ -6,6 +6,7 @@ import { MemberDto } from './dtos/member.dto'
 import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
 import { TeamLeaderGuard } from './guards/team-leader/team-leader.guard';
 
+
 @Controller('teams')
 @UseGuards(AuthGuard('jwt'))
 export class TeamsController {
@@ -19,7 +20,7 @@ export class TeamsController {
   @UseGuards(TeamLeaderGuard)
   @Post(':id/add_member') //id del equipo
   addMember(@Request() req, @Param('id', ParseIntPipe) teamId: number, @Body() memberDto: MemberDto): Promise<BaseResponseDto<null>>{
-    return this.teamService.addMember(req.user.sub, teamId, memberDto.id)
+    return this.teamService.addMember(req.user.userId, teamId, memberDto.id)
   }
 
   @UseGuards(TeamLeaderGuard)

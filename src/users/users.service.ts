@@ -7,7 +7,8 @@ import { CreateUserDto } from './dtos/create-user.dto';
 @Injectable()
 export class UsersService {
   constructor( 
-  @InjectRepository(User) private userRepository: Repository<User> ) {} 
+  @InjectRepository(User) 
+  private userRepository: Repository<User>) {} 
 
   async findOneByEmail(email: string): Promise<User | null>{
     return await this.userRepository.findOneBy({ email })

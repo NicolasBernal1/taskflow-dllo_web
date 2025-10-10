@@ -6,8 +6,8 @@ import { CreateTaskDto } from './dtos/create-task.dto';
 import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
 import { MoveTaskDto } from './dtos/move-task.dto';
 
-@Controller('teams/:teamId/projects/:projectId/tasks')
 @UseGuards(AuthGuard('jwt'), TeamMemberGuard)
+@Controller('teams/:teamId/projects/:projectId/tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService){}
 
@@ -16,7 +16,7 @@ export class TasksController {
     return this.tasksService.create(req.user.sub, teamId, projectId, createTaskDto);
   }
 
-  @Patch('move')
+  @Patch('/move')
   moveTask(@Request() req, @Param('teamId', ParseIntPipe) teamId: number, @Param('projectId', ParseIntPipe) projectId: number, @Body() moveTaskDto: MoveTaskDto): Promise<BaseResponseDto<null>>{
     return this.tasksService.moveTask(req.user.sub, teamId, projectId, moveTaskDto);
   }
