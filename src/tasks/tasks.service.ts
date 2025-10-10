@@ -10,6 +10,9 @@ import { Task } from './entities/task.entity';
 import { TaskAssignment } from './entities/task-assignment.entity';
 import { User } from 'src/users/entities/user.entity';
 import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
+import { MoveTaskDto } from './dtos/move-task.dto';
+import { TaskNoExistsException } from './exceptions/task-no-exists.exception';
+import { TaskListNoExisteException } from './exceptions/list-no-exists.exception';
 
 @Injectable()
 export class TasksService {
@@ -72,6 +75,47 @@ export class TasksService {
     return {
       status: 200,
       message: 'Tarea creada con exito'
+    }
+  }
+
+  async moveTask(userId: number, teamId: number, projectId: number, moveTaskDto: MoveTaskDto): Promise<BaseResponseDto<null>>{
+    const member = await this.teamMemberRepository.findOne({
+      where: { user: { id: userId }, team: { id: teamId } }
+    });
+
+    if(!member){
+      throw new MemberNotExistsException();
+    }
+
+    const project = await this.projectRepository.findOne({
+      where: { id: projectId, team: { id: teamId } },
+      relations: ['taskLists', 'taskLists.tasks']
+    })
+
+    if(!project){
+      throw new ProjectNotBelongsException();
+    }
+
+    const task = project.taskLists.flatMap(list => list.tasks).find(task => task.id === moveTaskDto.taskId);
+
+    if(!task){
+      throw new TaskNoExistsException();
+    }
+
+    const newList = project.taskLists.find(list => list.type === moveTaskDto.newStatus);
+
+    if(!newList){
+      throw new TaskListNoExisteException();
+    }
+
+    task.status = moveTaskDto.newStatus;
+    task.taskList = newList;
+
+    await this.taskRepository.save(task);
+
+    return {
+      status: 200,
+      message: 'Tarea movida con exito'
     }
   }
 }
