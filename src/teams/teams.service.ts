@@ -114,4 +114,14 @@ export class TeamsService {
       message: 'Miembro eliminado del equipo con exito'
     }
   }
+
+  async isMember(userId: number, teamId: number): Promise<boolean>{
+    const team = await this.teamRepository.findOne({ where: { id: teamId }, relations: ['teamMembers'] });
+
+    if(!team){
+      return false;
+    }else{
+      return team.teamMembers.some(member => member.id === userId);
+    }
+  }
 }

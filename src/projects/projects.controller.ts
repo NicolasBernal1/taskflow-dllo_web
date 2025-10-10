@@ -3,8 +3,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { CreateProjectDto } from './dtos/create-project.dto';
 import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
 import { ProjectsService } from './projects.service';
+import { TeamMemberGuard } from 'src/teams/guards/team-member/team-member.guard';
 
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), TeamMemberGuard)
 @Controller('teams/:teamId/projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService){}

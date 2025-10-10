@@ -8,6 +8,8 @@ import { TeamNoExisteException } from 'src/common/exceptions/team-no-existe.exce
 import { TeamMember } from 'src/teams/entities/team-member.entity';
 import { MemberNotExistsException } from 'src/common/exceptions/member-no-exists.exception';
 import { Project } from './entities/project.entity';
+import { TaskList } from 'src/lists/entities/task-list.entity';
+import { TaskStatus } from 'src/common/task-status.enum';
 
 @Injectable()
 export class ProjectsService {
@@ -18,6 +20,8 @@ export class ProjectsService {
     private readonly teamMemberRepository: Repository<TeamMember>,
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>
+    @InjectRepository(TaskList)
+    private readonly taskListRepository: Repository<TaskList>
   ){}
 
   async createProject(userId: number, teamId: number, createProjectDto: CreateProjectDto): Promise<BaseResponseDto<null>>{
@@ -38,6 +42,16 @@ export class ProjectsService {
     })
 
     await this.projectRepository.save(project);
+
+    const lists = Object.values(TaskStatus).map((status) => {
+      const list = this.taskListRepository.create({
+        project: project,
+        type: status
+      });
+      return list;
+    })
+
+    await this.taskListRepository.save(lists);
 
     return {
       status: 200,

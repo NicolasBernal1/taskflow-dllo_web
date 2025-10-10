@@ -1,4 +1,77 @@
 import { Injectable } from '@nestjs/common';
+import { CreateTaskDto } from './dtos/create-task.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { TeamMember } from 'src/teams/entities/team-member.entity';
+import { Repository } from 'typeorm';
+import { MemberNotExistsException } from 'src/common/exceptions/member-no-exists.exception';
+import { Project } from 'src/projects/entities/project.entity';
+import { ProjectNotBelongsException } from './exceptions/project-no-belongs.exception';
+import { Task } from './entities/task.entity';
+import { TaskAssignment } from './entities/task-assignment.entity';
+import { User } from 'src/users/entities/user.entity';
+import { BaseResponseDto } from 'src/common/dtos/base-response.dto';
 
 @Injectable()
-export class TasksService {}
+export class TasksService {
+  constructor(
+    @InjectRepository(TeamMember)
+    private readonly teamMemberRepository: Repository<TeamMember>,
+    @InjectRepository(Project)
+    private readonly projectRepository: Repository<Project>,
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+    @InjectRepository(TaskAssignment)
+    private readonly taskAssignmentRepository: Repository<TaskAssignment>
+  ){}
+
+  async create(userId: number, teamId: number, projectId: number, createTaskDto: CreateTaskDto): Promise<BaseResponseDto<null>>{
+    const member = await this.teamMemberRepository.findOne({
+      where: { team: { id:teamId }, user: { id: userId } }, relations: ['team']
+    });
+
+    if(!member){
+      throw new MemberNotExistsException();
+    }
+
+    const project = await this.projectRepository.findOne({
+      where: { id: projectId, team: { id: teamId } }, relations: ['taskLists']
+    });
+
+    if(!project){
+      throw new ProjectNotBelongsException();
+    }
+
+    const taskList = project.taskLists.find((list) => list.type === createTaskDto.status);
+    
+    const task = this.taskRepository.create({
+      description: createTaskDto.description,
+      status: createTaskDto.status,
+      taskList: taskList,
+      title: createTaskDto.title
+    });
+
+    await this.taskRepository.save(task);
+
+    const assignedUserId = createTaskDto.userAssigned.id ?? userId;
+
+    const assignedMember = await this.teamMemberRepository.findOne({
+      where: { team: { id: teamId }, user: { id: assignedUserId } }
+    });
+
+    if(!assignedMember){
+      throw new MemberNotExistsException();
+    }
+
+    const assignment = this.taskAssignmentRepository.create({
+      task: task,
+      user: { id: assignedUserId } as User
+    });
+
+    await this.taskAssignmentRepository.save(assignment);
+
+    return {
+      status: 200,
+      message: 'Tarea creada con exito'
+    }
+  }
+}

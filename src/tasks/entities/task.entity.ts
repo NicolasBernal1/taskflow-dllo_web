@@ -28,7 +28,7 @@ export class Task {
   @OneToMany(() => TaskAssignment, (taskAssignments) => taskAssignments.task)
   taskAssignments: TaskAssignment[];
 
-  @ManyToOne(() => TaskList, (taskList) => taskList.tasks, { onDelete: 'CASCADE' })
+  @ManyToOne(() => TaskList, (taskList) => taskList.tasks, { onDelete: 'CASCADE' }) 
   @JoinColumn({ name: 'taskList_id' })
   taskList: TaskList;
 }
