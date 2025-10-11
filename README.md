@@ -72,3 +72,13 @@ La seguridad es clave: un usuario solo debe poder ver y manipular la informació
 * Debe ser un proyecto que puedan mostrar y decir "yo hice esto" como carta de presentación. 
 
 * No se debe tener que configurar ninguna base de datos de manera local * 
+
+# Guia endpoints API:
+* Register: POST /auth/register
+* Login: POST /auth/login
+* Crear equipo: POST /teams
+* Agregar miembro al equipo: POST /teams/:id/add_member
+* Borrar un miembro del equipo: DELETE teams/:id/delete_member
+* Crear un proyecto: POST /teams/:id/projects
+* Crear tarea: POST /teams/:teamId/projects/:projectId/tasks
+* Mover tarea: POST /teams/:teamId/projects/:projectId/tasks/move
