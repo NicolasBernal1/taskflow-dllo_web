@@ -11,6 +11,9 @@ import { TeamRole } from 'src/common/team-role.enum';
 import { TeamNoExisteException } from 'src/common/exceptions/team-no-existe.exception';
 import { UserExistsInTeamException } from 'src/common/exceptions/user-existe-en-equipo.exception';
 import { MemberNotExistsException } from 'src/common/exceptions/member-no-exists.exception';
+import { TeamOutputDto } from './dtos/team-output.dto';
+import { MemberAddedOutputDto } from './dtos/member-added-output.dto';
+import { MemberDeletedOutputDto } from './dtos/member-deleted-output.dto';
 
 @Injectable()
 export class TeamsService {
@@ -21,7 +24,7 @@ export class TeamsService {
     private readonly teamMemberRepository: Repository<TeamMember>
   ){}
 
-  async createTeam(ownerId: number, createTeamDto: CreateTeamDto): Promise<BaseResponseDto<null>>{
+  async createTeam(ownerId: number, createTeamDto: CreateTeamDto): Promise<BaseResponseDto<TeamOutputDto>>{
     const owner = await this.usersService.findOneById(ownerId);
     if(!owner){
       throw new UserNotExistsException();
@@ -44,17 +47,27 @@ export class TeamsService {
     await this.teamMemberRepository.save(newOwner);
 
     return {
-      status: 200,
-      message: 'Equipo creado con exito'
+      status: 201,
+      message: 'Equipo creado con exito',
+      data: {
+        id: team.id,
+        name: team.name,
+        description: team.description ?? '',
+        leader: {
+          id: owner.id,
+          name: owner.name,
+          email: owner.email
+        }
+
+      }
     }
   }
 
-  async addMember(ownerId: number, teamId: number, userId: number): Promise<BaseResponseDto<null>>{
+  async addMember(ownerId: number, teamId: number, userId: number): Promise<BaseResponseDto<MemberAddedOutputDto>>{
     const team = await this.teamRepository.findOne({ where: { id: teamId }, relations: ['owner'] })
     if(!team){
       throw new TeamNoExisteException();
     }
-
 
     if(team.owner.id != ownerId){
       throw new UnauthorizedException('Usted no es dueno de este equipo');
@@ -84,12 +97,24 @@ export class TeamsService {
     await this.teamMemberRepository.save(newMember);
 
     return {
-      status: 200,
+      status: 201,
       message: 'Miembro agragado al equipo con exito',
+      data: {
+        newMember: {
+          id: user.id,
+          name: user.name,
+          email: user.email
+        },
+        team: {
+          id: team.id,
+          name: team.name,
+          description: team.description ?? ''
+        }
+      }
     }
   }
 
-  async deleteMember(ownerId: number, teamId: number, memberId: number): Promise<BaseResponseDto<null>>{
+  async deleteMember(ownerId: number, teamId: number, memberId: number): Promise<BaseResponseDto<MemberDeletedOutputDto>>{
     const team = await this.teamRepository.findOne({ where: { id: teamId }, relations: ['owner'] })
     if(!team){
       throw new TeamNoExisteException();
@@ -113,17 +138,29 @@ export class TeamsService {
 
     return {
       status: 200,
-      message: 'Miembro eliminado del equipo con exito'
+      message: 'Miembro eliminado del equipo con exito',
+      data: {
+        member: {
+          id: member.user.id,
+          name: member.user.name,
+          email: member.user.email
+        },
+        team: {
+          id: team.id,
+          name: team.name,
+          description: team.description ?? ''
+        }
+      }
     }
   }
 
   async isMember(userId: number, teamId: number): Promise<boolean>{
-    const team = await this.teamRepository.findOne({ where: { id: teamId }, relations: ['teamMembers'] });
+    const team = await this.teamMemberRepository.findOne({ where:  { team: { id: teamId }, user: { id: userId }}, relations: ['team', 'user']});
 
     if(!team){
       return false;
     }else{
-      return team.teamMembers.some(member => member.id === userId);
+      return true;
     }
   }
 }

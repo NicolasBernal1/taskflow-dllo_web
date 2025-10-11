@@ -14,6 +14,7 @@ import { MoveTaskDto } from './dtos/move-task.dto';
 import { TaskNoExistsException } from './exceptions/task-no-exists.exception';
 import { TaskListNoExisteException } from './exceptions/list-no-exists.exception';
 import { TaskStatus } from 'src/common/task-status.enum';
+import { TaskCreatedOutputDto } from './dtos/task-created-output.dto';
 
 @Injectable()
 export class TasksService {
@@ -28,7 +29,7 @@ export class TasksService {
     private readonly taskAssignmentRepository: Repository<TaskAssignment>
   ){}
 
-  async create(userId: number, teamId: number, projectId: number, createTaskDto: CreateTaskDto): Promise<BaseResponseDto<null>>{
+  async create(userId: number, teamId: number, projectId: number, createTaskDto: CreateTaskDto): Promise<BaseResponseDto<TaskCreatedOutputDto>>{
     const member = await this.teamMemberRepository.findOne({
       where: { team: { id:teamId }, user: { id: userId } }, relations: ['team', 'user']
     });
@@ -76,8 +77,19 @@ export class TasksService {
 
     
     return {
-      status: 200,
-      message: 'Tarea creada con exito'
+      status: 201,
+      message: 'Tarea creada con exito',
+      data: {
+        id: task.id,
+        title: task.title,
+        description: task.description ?? '',
+        status: task.status,
+        project: {
+            id: project.id,
+            name: project.name,
+            description: project.description ?? ''
+        }
+      }
     }
   }
 

@@ -1,10 +1,10 @@
 import { IsNotEmpty } from "class-validator";
-import { User } from "src/users/entities/user.entity";
+import { UserOutputDto } from "./user-output.dto";
 
 export class LoginResponseDto {
   @IsNotEmpty()
   token: string;
 
   @IsNotEmpty()
-  user: User;
+  user: UserOutputDto;
 }

@@ -10,6 +10,7 @@ import { MemberNotExistsException } from 'src/common/exceptions/member-no-exists
 import { Project } from './entities/project.entity';
 import { TaskList } from 'src/lists/entities/task-list.entity';
 import { TaskStatus } from 'src/common/task-status.enum';
+import { ProjectCreatedOutputDto } from './dtos/project-created-output.dto';
 
 @Injectable()
 export class ProjectsService {
@@ -24,8 +25,9 @@ export class ProjectsService {
     private readonly taskListRepository: Repository<TaskList>
   ){}
 
-  async createProject(userId: number, teamId: number, createProjectDto: CreateProjectDto): Promise<BaseResponseDto<null>>{
+  async createProject(userId: number, teamId: number, createProjectDto: CreateProjectDto): Promise<BaseResponseDto<ProjectCreatedOutputDto>>{
     const team = await this.teamRepository.findOne({ where: { id: teamId } });
+    
     if(!team){
       throw new TeamNoExisteException();
     }
@@ -55,8 +57,20 @@ export class ProjectsService {
     await this.taskListRepository.save(lists);
 
     return {
-      status: 200,
-      message: 'Proyecto creado con exito'
+      status: 201,
+      message: 'Proyecto creado con exito',
+      data: {
+        team: {
+          id: team.id,
+          name: team.name,
+          description: team.description ?? ''
+        },
+        project: {
+          id: project.id,
+          name: project.name,
+          description: project.description ?? ''
+        }
+      }
     }
   }
 
